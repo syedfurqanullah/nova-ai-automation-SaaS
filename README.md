@@ -91,6 +91,6 @@ This project was built to strengthen my skills in frontend development, responsi
 
 ## Author
 
-- My Portfolio: [Syed Furqan Ullah](https://syedfurqanullahnetlify.app/)
+- My Portfolio: [Syed Furqan Ullah](https://syedfurqanullah.netlify.app/)
 - GitHub: [@syedfurqanullah](https://github.com/syedfurqanullah)
 - LinkedIn: [Syed Furqan Ullah](https://syedfurqanullah.netlify.app/)
