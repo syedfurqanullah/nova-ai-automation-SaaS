@@ -1,18 +1,25 @@
-/* Design tokens shared by every NovaAI component. */
+
+/* =========================================
+   1. DESIGN TOKENS
+   Shared values used across the website
+========================================= */
+
 :root {
-  /* Color palette */
+  /* Colors */
   --ink: #15172c;
   --muted: #626981;
+
   --brand: #635bff;
   --brand-deep: #4841d4;
+
+  --surface: #ffffff;
   --soft: #f8f8fd;
   --line: #e7e7f1;
-  --surface: #ffffff;
 
-  /* Layout & dimensions */
+  /* Layout */
   --container: 1160px;
   --radius: 22px;
 
-  /* Effects */
+  /* Shadows */
   --shadow: 0 20px 54px rgba(26, 27, 72, 0.1);
 }
