@@ -3,32 +3,9 @@
    14. AUTHENTICATION & DEMO ACCOUNTS
 ========================================= */
 
-/* -----------------------------------------
-   14.1 PASSWORD HASHING
------------------------------------------ */
-
-// Convert password into a hash
-async function hashPassword(value) {
-  // Use a fallback if Web Crypto is unavailable
-  if (!window.crypto?.subtle) {
-    return btoa(unescape(encodeURIComponent(`demo:${value}`)));
-  }
-
-  const bytes = new TextEncoder().encode(value);
-
-  const digest = await window.crypto.subtle.digest(
-    "SHA-256",
-    bytes
-  );
-
-  return [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-}
-
 
 /* -----------------------------------------
-   14.2 FORM MESSAGES
+   14.1 FORM MESSAGES
 ----------------------------------------- */
 
 // Display success or error messages
@@ -42,7 +19,7 @@ function showFormMessage(form, message, isError = true) {
 
 
 /* -----------------------------------------
-   14.3 AUTH MODAL VIEWS
+   14.2 AUTH MODAL VIEWS
 ----------------------------------------- */
 
 // Switch between login and registration views
@@ -51,29 +28,31 @@ function setAuthView(viewName) {
     view.hidden = view.dataset.view !== viewName;
   });
 
-  // Focus the first input in the selected view
+  // Focus the first input
   setTimeout(() => {
     modal
-      .querySelector(`.auth-view[data-view="${viewName}"] input`)
+      .querySelector(
+        `.auth-view[data-view="${viewName}"] input`
+      )
       ?.focus();
   }, 0);
 }
 
 
 /* -----------------------------------------
-   14.4 OPEN & CLOSE AUTH MODAL
+   14.3 OPEN & CLOSE AUTH MODAL
 ----------------------------------------- */
 
 // Open authentication modal
 function openAuthModal(viewName) {
   lastFocusedElement = document.activeElement;
 
-  setAuthView(viewName);
-
   modal.classList.add("is-open");
   modal.setAttribute("aria-hidden", "false");
 
   body.classList.add("modal-open");
+
+  setAuthView(viewName);
 }
 
 // Close authentication modal
@@ -83,23 +62,26 @@ function closeAuthModal() {
 
   body.classList.remove("modal-open");
 
-  // Return focus to the previous element
+  // Return focus to previous element
   lastFocusedElement?.focus();
 }
 
 
 /* -----------------------------------------
-   14.5 ACCOUNT BUTTON EVENTS
+   14.4 ACCOUNT BUTTON EVENTS
 ----------------------------------------- */
 
-// Open login or registration from account button
+// Open login or registration
 authEntry.addEventListener("click", () => {
-  const viewName = getDemoUsers().length ? "login" : "register";
+  const users = getDemoUsers();
+
+  const viewName = users.length ? "login" : "register";
 
   openAuthModal(viewName);
 });
 
-// Log out the current user
+
+// Log out current user
 logoutButton.addEventListener("click", () => {
   localStorage.removeItem("novaAICurrentUser");
 
@@ -108,21 +90,26 @@ logoutButton.addEventListener("click", () => {
   showToast("Logged out successfully");
 });
 
+
 // Open authentication from other buttons
 document.querySelectorAll("[data-open-auth]").forEach((button) => {
   button.addEventListener("click", () => {
-    const viewName = getDemoUsers().length ? "login" : "register";
+    const users = getDemoUsers();
+
+    const viewName = users.length ? "login" : "register";
 
     openAuthModal(viewName);
   });
 });
+
 
 // Close authentication modal
 document.querySelectorAll("[data-close-auth]").forEach((button) => {
   button.addEventListener("click", closeAuthModal);
 });
 
-// Switch between authentication views
+
+// Switch between login and registration
 document.querySelectorAll("[data-auth-view]").forEach((button) => {
   button.addEventListener("click", () => {
     setAuthView(button.dataset.authView);
@@ -131,10 +118,10 @@ document.querySelectorAll("[data-auth-view]").forEach((button) => {
 
 
 /* -----------------------------------------
-   14.6 PASSWORD VISIBILITY
+   14.5 PASSWORD VISIBILITY
 ----------------------------------------- */
 
-// Show or hide password fields
+// Show or hide password
 document.querySelectorAll(".password-toggle").forEach((button) => {
   button.addEventListener("click", () => {
     const input = button.parentElement.querySelector("input");
@@ -150,42 +137,51 @@ document.querySelectorAll(".password-toggle").forEach((button) => {
       shouldShow ? "Hide password" : "Show password"
     );
 
-    button.setAttribute("aria-pressed", String(shouldShow));
+    button.setAttribute(
+      "aria-pressed",
+      shouldShow
+    );
   });
 });
 
 
 /* -----------------------------------------
-   14.7 USER REGISTRATION
+   14.6 USER REGISTRATION
 ----------------------------------------- */
 
 // Handle new account registration
 document.getElementById("registerForm").addEventListener(
   "submit",
-  async (event) => {
+  (event) => {
     event.preventDefault();
 
     const form = event.currentTarget;
 
-    // Validate required fields
+    // Validate form
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
 
-    const name = document.getElementById("registerName").value.trim();
+    const name = document
+      .getElementById("registerName")
+      .value.trim();
 
     const email = document
       .getElementById("registerEmail")
       .value.trim()
       .toLowerCase();
 
-    const password = document.getElementById("registerPassword").value;
+    const password = document
+      .getElementById("registerPassword")
+      .value;
 
     const users = getDemoUsers();
 
-    // Check whether the email is already registered
-    const accountExists = users.some((user) => user.email === email);
+    // Check if email already exists
+    const accountExists = users.some(
+      (user) => user.email === email
+    );
 
     if (accountExists) {
       showFormMessage(
@@ -196,20 +192,24 @@ document.getElementById("registerForm").addEventListener(
       return;
     }
 
-    // Create and save the new account
-    const passwordHash = await hashPassword(password);
+    // Create new account
+    const newUser = {
+      name: name,
+      email: email,
+      password: password
+    };
 
-    users.push({
-      name,
-      email,
-      passwordHash,
-    });
+    users.push(newUser);
 
     saveDemoUsers(users);
 
-    localStorage.setItem("novaAICurrentUser", email);
+    // Save current user
+    localStorage.setItem(
+      "novaAICurrentUser",
+      email
+    );
 
-    // Reset form and update account UI
+    // Reset form
     form.reset();
 
     closeAuthModal();
@@ -218,7 +218,7 @@ document.getElementById("registerForm").addEventListener(
 
     showToast("Account created successfully");
 
-    // Continue checkout if registration started from checkout
+    // Continue checkout
     if (checkoutAfterAuth) {
       checkoutAfterAuth = false;
 
@@ -229,18 +229,18 @@ document.getElementById("registerForm").addEventListener(
 
 
 /* -----------------------------------------
-   14.8 USER LOGIN
+   14.7 USER LOGIN
 ----------------------------------------- */
 
 // Handle existing account login
 document.getElementById("loginForm").addEventListener(
   "submit",
-  async (event) => {
+  (event) => {
     event.preventDefault();
 
     const form = event.currentTarget;
 
-    // Validate required fields
+    // Validate form
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
@@ -251,27 +251,35 @@ document.getElementById("loginForm").addEventListener(
       .value.trim()
       .toLowerCase();
 
-    const password = document.getElementById("loginPassword").value;
+    const password = document
+      .getElementById("loginPassword")
+      .value;
 
-    // Find account using email
+    // Find account
     const account = getDemoUsers().find(
       (user) => user.email === email
     );
 
-    // Verify account and password
+    // Check email and password
     if (
       !account ||
-      account.passwordHash !== await hashPassword(password)
+      account.password !== password
     ) {
-      showFormMessage(form, "Email or password is incorrect.");
+      showFormMessage(
+        form,
+        "Email or password is incorrect."
+      );
 
       return;
     }
 
-    // Save current login session
-    localStorage.setItem("novaAICurrentUser", account.email);
+    // Save current login
+    localStorage.setItem(
+      "novaAICurrentUser",
+      account.email
+    );
 
-    // Reset form and update account UI
+    // Reset form
     form.reset();
 
     closeAuthModal();
@@ -280,7 +288,7 @@ document.getElementById("loginForm").addEventListener(
 
     showToast(`Welcome back, ${account.name}!`);
 
-    // Continue checkout if login started from checkout
+    // Continue checkout
     if (checkoutAfterAuth) {
       checkoutAfterAuth = false;
 
@@ -291,8 +299,8 @@ document.getElementById("loginForm").addEventListener(
 
 
 /* -----------------------------------------
-   14.9 INITIALIZE AUTHENTICATION
+   14.8 INITIALIZE AUTHENTICATION
 ----------------------------------------- */
 
-// Update account interface when the page loads
+// Update account interface on page load
 updateAuthUI();
