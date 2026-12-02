@@ -1,4 +1,3 @@
-
 /* =========================================
    13. PRICING SECTION
 ========================================= */
@@ -18,7 +17,6 @@ document.querySelectorAll("[data-scroll-pricing]").forEach((button) => {
     });
   });
 });
-
 
 /* -----------------------------------------
    13.2 BILLING PERIOD & PRICE DISPLAY
@@ -45,9 +43,7 @@ document.querySelectorAll("[data-billing]").forEach((button) => {
     // Update billing period labels
     document.querySelectorAll("[data-price-suffix]").forEach((suffix) => {
       suffix.textContent =
-        billingPeriod === "yearly"
-          ? "/ month, billed yearly"
-          : "/ month";
+        billingPeriod === "yearly" ? "/ month, billed yearly" : "/ month";
     });
 
     // Refresh checkout price if checkout is already open
